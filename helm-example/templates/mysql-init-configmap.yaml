@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configmap.mysql.initData.name }}
+data:
+  init.sql: {{ .Files.Get "scripts/init.sql" | indent 4 }}

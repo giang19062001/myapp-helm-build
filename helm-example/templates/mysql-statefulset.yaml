@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.statefulset.mysql.name }}
+spec:
+  serviceName: {{ .Values.service.mysql.name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "{{ .Values.statefulset.mysql.name }}-label"
+  template:
+    metadata:
+      labels:
+        app: "{{ .Values.statefulset.mysql.name }}-label"
+    spec:
+      containers:
+      - name: {{ .Values.image.mysql.name }}
+        image: "{{ .Values.image.mysql.repository }}:{{ .Values.image.mysql.tag }}"
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secret.mysql.name }}
+              key: DB_PASSWORD
+        ports:
+        - containerPort: {{ .Values.service.mysql.port }}
+        volumeMounts:
+        - name: {{ .Values.volume.mysql.data.name }}
+          mountPath: {{ .Values.volume.mysql.data.mountPath }}
+        - name: {{ .Values.volume.mysql.initData.name }}
+          mountPath: {{ .Values.volume.mysql.initData.mountPath }}
+      volumes:
+      - name: {{ .Values.volume.mysql.initData.name }}
+        configMap:
+          name: {{ .Values.configmap.mysql.initData.name }}
+  volumeClaimTemplates:
+  - metadata:
+      name: {{ .Values.volume.mysql.data.name }}
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 2Gi

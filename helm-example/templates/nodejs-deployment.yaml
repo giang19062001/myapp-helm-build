@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.backend.name }}
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: "{{ .Values.deployment.backend.name }}-label"
+  template:
+    metadata:
+      labels:
+        app: "{{ .Values.deployment.backend.name }}-label"
+    spec:
+      containers:
+      - name: {{ .Values.image.backend.name }}
+        image: "{{ .Values.image.backend.repository }}:{{ .Values.image.backend.tag }}"
+        resources:
+          requests:
+            cpu: "100m" # Yêu cầu 0.1 CPU
+          limits:
+            cpu: "200m"
+        ports:
+        - containerPort: {{ .Values.service.backend.port }}
+        env:
+        - name: DB_HOST
+          value: "{{ .Values.statefulset.mysql.name }}-0.{{ .Values.service.mysql.name }}"   # Trỏ thẳng vào Pod mysql-0
+        - name: DB_PORT
+          value: {{ .Values.service.mysql.port | quote }}
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configmap.mysql.connect.name }}   # Tên Configmap đã tạo từ trước
+              key: DB_NAME       
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secret.mysql.name }}   # Tên Secret đã tạo từ trước
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secret.mysql.name }}   # Tên Secret đã tạo từ trước
+              key: DB_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service.backend.name }}
+spec:
+  type: LoadBalancer
+  selector:
+    app: "{{ .Values.deployment.backend.name }}-label"
+  ports:
+    - port: {{ .Values.service.backend.port }}
+      targetPort: {{ .Values.service.backend.port }}
+      nodePort: 30001

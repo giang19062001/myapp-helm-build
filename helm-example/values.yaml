@@ -1,0 +1,57 @@
+ingress:
+  host: myapp.com
+
+service:
+  backend:
+    name: nodejs-service
+    port: 8505
+  frontend:
+    name: react-service
+    port: 80
+  mysql:
+    name: mysql-service
+    port: 3306
+
+deployment:
+  backend:
+    name: nodejs-deployment
+  frontend:
+    name: react-deployment
+
+statefulset:
+  mysql:
+    name: mysql-statefulset
+
+image:
+  backend:
+    name: nodejs
+    repository: giangdev196/node-api
+    tag: v5
+  frontend:
+    name: reactjs
+    repository: giangdev196/react-front
+    tag: v5
+  mysql:
+    name: mysql
+    repository: mysql
+    tag: 8.0
+
+volume:
+  mysql:
+    data:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+    initData:
+      name: mysql-init-data
+      mountPath: /docker-entrypoint-initdb.d
+
+configmap:
+  mysql:
+    connect:
+      name: mysql-config
+    initData:
+      name: mysql-init-configmap
+
+secret:
+  mysql:
+    name: mysql-secret

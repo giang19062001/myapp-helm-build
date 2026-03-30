@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service.mysql.name }}
+  labels:
+    app: "{{ .Values.statefulset.mysql.name }}-label"
+spec:
+  ports:
+  - port: {{ .Values.service.mysql.port }}
+  clusterIP: None
+  selector:
+    app: "{{ .Values.statefulset.mysql.name }}-label"

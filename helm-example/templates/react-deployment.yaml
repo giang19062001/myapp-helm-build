@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.frontend.name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "{{ .Values.deployment.frontend.name }}-label"
+  template:
+    metadata:
+      labels:
+        app: "{{ .Values.deployment.frontend.name }}-label"
+    spec:
+      containers:
+      - name: {{ .Values.image.frontend.name }}
+        image: "{{ .Values.image.frontend.repository }}:{{ .Values.image.frontend.tag }}"
+        ports:
+        - containerPort: {{ .Values.service.frontend.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service.frontend.name }}
+spec:
+  type: LoadBalancer
+  selector:
+    app: "{{ .Values.deployment.frontend.name }}-label"
+  ports:
+    - protocol: TCP
+      port: {{ .Values.service.frontend.port }}      # Cổng của Service
+      targetPort: {{ .Values.service.frontend.port }} # Cổng của Container
