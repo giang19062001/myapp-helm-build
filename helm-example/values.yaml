@@ -26,7 +26,7 @@ image:
   backend:
     name: nodejs
     repository: giangdev196/node-api
-    tag: v5
+    tag: v6
   frontend:
     name: reactjs
     repository: giangdev196/react-front
