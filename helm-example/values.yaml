@@ -1,5 +1,5 @@
 ingress:
-  host: myapp.com
+  host: giangdevapp.com
 
 service:
   backend:
